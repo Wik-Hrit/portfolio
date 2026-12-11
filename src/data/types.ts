@@ -19,6 +19,7 @@ export type ProjectStatus = "complete" | "in-progress" | "ongoing" | "submitted"
 
 /** Which authored schematic draws the project's visual. */
 export type ProjectVisual =
+  | "evals"
   | "pipeline"
   | "reservoir"
   | "waveform"

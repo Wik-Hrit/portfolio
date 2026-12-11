@@ -291,7 +291,56 @@ function Beam() {
   );
 }
 
+function Evals() {
+  // A simulated call (alternating turns) feeding rule checks and a judge; the last turn is a
+  // silent end_call stopped by the guardrail.
+  const turns = [
+    { x: 18, w: 104, agent: true, label: "agent" },
+    { x: 58, w: 88, agent: false, label: "caller" },
+    { x: 18, w: 96, agent: true, label: "tool()" },
+    { x: 58, w: 80, agent: false, label: "caller" },
+  ];
+  const checks = [true, true, false, true, true];
+  return (
+    <g>
+      {turns.map((t, i) => {
+        const y = 26 + i * 24;
+        return (
+          <g key={i}>
+            <rect x={t.x} y={y} width={t.w} height={15} rx={7.5} fill="var(--surface)" stroke={t.agent ? A : L} strokeWidth={1.1} />
+            <Label x={t.x + 10} y={y + 10.5} anchor="start">{t.label}</Label>
+          </g>
+        );
+      })}
+      {/* silent end_call refused by the guardrail */}
+      <rect x={18} y={122} width={84} height={15} rx={7.5} fill="none" stroke={A} strokeDasharray="2 2" />
+      <Label x={28} y={132.5} anchor="start">end_call</Label>
+      <path d="M108 125 l9 9 M117 125 l-9 9" stroke={A} strokeWidth={1.3} />
+      <Label x={60} y={156}>guardrail: speak first</Label>
+      {/* call -> checks */}
+      <path className="schematic-trace" d="M156 80 H196" stroke={A} strokeWidth={1.4} />
+      <path d="M191 76 l5 4 l-5 4" stroke={A} strokeWidth={1.2} />
+      {checks.map((ok, i) => {
+        const y = 30 + i * 18;
+        return (
+          <g key={i}>
+            <line x1={222} y1={y} x2={296} y2={y} stroke={L} strokeWidth={1} />
+            {ok ? (
+              <path d={`M204 ${y - 1} l4 4 l7 -8`} stroke={M} strokeWidth={1.2} />
+            ) : (
+              <path d={`M205 ${y - 4} l7 7 M212 ${y - 4} l-7 7`} stroke={A} strokeWidth={1.3} />
+            )}
+          </g>
+        );
+      })}
+      <rect x={202} y={124} width={96} height={20} rx={4} fill="var(--surface)" stroke={A} strokeWidth={1.2} />
+      <Label x={250} y={137}>judge · 12 tags</Label>
+    </g>
+  );
+}
+
 const map: Record<VisualKind, () => React.ReactElement> = {
+  evals: Evals,
   pipeline: Pipeline,
   reservoir: Reservoir,
   waveform: Waveform,

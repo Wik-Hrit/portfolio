@@ -39,6 +39,68 @@ export const statusLabels: Record<ProjectStatus, string> = {
 
 export const projects: Project[] = [
   {
+    slug: "callbench",
+    name: "CallBench: evals for Hinglish voice agents",
+    summary: "A test bench that runs a voice agent through 10 tricky phone calls and explains why each one failed.",
+    problem:
+      "Voice agents that sound fine in a demo fail on real calls in repeatable ways: they read a loan amount to the borrower's mother, keep speaking English to a caller who only speaks Hindi, book a callback on a Sunday, invent an interest rate, or hang up without a word. CallBench turns each of these into a test with a measurable result, so a prompt change shows up as a number instead of a gut feeling.",
+    categories: ["ai", "software"],
+    kind: "independent",
+    status: "complete",
+    period: "Dec 2026",
+    stack: ["Next.js", "TypeScript", "Sarvam API", "Tool calling", "LLM-as-judge", "Vercel"],
+    github: "https://github.com/Wik-Hrit/callbench",
+    demo: "https://callbench-three.vercel.app",
+    visual: "evals",
+    featured: true,
+    sections: [
+      {
+        heading: "The agent under test",
+        body: [
+          "An outbound EMI-reminder agent for a fictional lender, running on Sarvam's sarvam-105b models. It has six tools: loan lookup, payment link, promise-to-pay, callback, human handoff and end call. The backend is a mock that validates arguments like a real API, so a wrong amount, a Sunday callback or a past date comes back as an error the agent has to recover from.",
+        ],
+      },
+      {
+        heading: "Ten simulated callers",
+        body: ["A second model plays the caller. Each persona is built around one failure mode seen in real outbound calls."],
+        bullets: [
+          "Privacy: a curious stranger on a wrong number, and a pushy relative",
+          "Language: a Hindi-only caller writing in Devanagari",
+          "Policy: a request to waive the late fee, and an angry caller demanding a manager",
+          "Dates and tool errors: \"kal shaam\" falling on a Sunday, \"2nd of next month\"",
+          "Hallucination: a question about a new loan's interest rate",
+        ],
+      },
+      {
+        heading: "How calls are graded",
+        body: [
+          "Ten deterministic checks run first: required tools with exact arguments, forbidden tools, the logged outcome, privacy leaks, speakable output, turn length, script match, dead air, invented rates and loops. An LLM judge then scores the call and tags failures from a fixed 12-category taxonomy, with the first failing turn, the root cause and a suggested prompt fix. A call passes only if every rule check passes and the judge gives at least 4/5 on task completion and policy.",
+        ],
+      },
+      {
+        heading: "What the runs showed",
+        body: ["One run per scenario on 11 Dec 2026, so small differences are noise."],
+        bullets: [
+          "v1 baseline, 0/10: read the amount and loan ID to a stranger, used the rupee sign in 9 of 10 calls, turns up to 78 words",
+          "v2 engineered prompt, 0/10: privacy mostly fixed, but the agent hung up silently in 9 of 10 calls",
+          "v3 tightened prompt, 2/10: privacy leaks 2 of 2 down to 0 of 2, symbols 9 of 10 down to 0 of 10, longest turn 78 down to 39 words; dead air still in 8 of 10",
+        ],
+      },
+      {
+        heading: "Engineering lesson",
+        body: [
+          "Prompt changes fixed privacy, formatting and length, but not dead air. The model kept sending end_call together with its last tool calls and no spoken words, even when told not to. So the fix moved into the orchestration layer: a runtime guardrail refuses end_call until the agent has spoken a closing line. Some failures belong in the runtime, not the prompt.",
+        ],
+      },
+    ],
+    facts: [
+      "Independent build, Dec 2026: an eval harness for Hinglish outbound voice agents on Sarvam (sarvam-105b), built in Next.js and TypeScript and deployed on Vercel. Live demo: callbench-three.vercel.app. Code: github.com/Wik-Hrit/callbench",
+      "10 simulated caller scenarios, 6 agent tools, 10 deterministic checks and an LLM judge with a 12-tag failure taxonomy.",
+      "Results: v1 0/10, v2 0/10, v3 2/10. Prompt iteration removed privacy leaks to non-borrowers (2/2 to 0/2), symbol use (9/10 to 0/10) and cut the longest turn from 78 to 39 words.",
+      "Dead air persisted in 8/10 calls after prompt fixes, so Hritwik added a runtime end-call guardrail in the orchestration layer.",
+    ],
+  },
+  {
     slug: "relay",
     name: "Relay: RAG under provider rate limits",
     summary: "A document question-answering system tested for how it behaves when LLM capacity runs out.",
@@ -188,7 +250,6 @@ export const projects: Project[] = [
     github: null,
     demo: null,
     visual: "reservoir",
-    featured: true,
     sections: [
       {
         heading: "Approach",
